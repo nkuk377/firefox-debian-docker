@@ -29,8 +29,8 @@ This Docker image provides a lightweight and secure environment to run the **"Fi
 #### Dockerfile: _(use capital "D" here!)_
 
 ```
-# Use the Debian Bookworm Slim base image
-FROM debian:bookworm-slim
+# Use the Debian Trixie Slim base image
+FROM debian:trixie-slim
 
 # Set environment variable to avoid interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
@@ -65,6 +65,10 @@ RUN chown -R firefox:firefox /home/firefox
 # Add non-root user to the sudoers file for sudo access without a password
 RUN echo "firefox ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
 
+# Creating file for Pulse Audio !IMPORTANT
+RUN mkdir -p /home/firefox/.config/pulse && \
+chown -R firefox:firefox /home/firefox/.config
+
 # Switch to the torbrowser user
 USER firefox
 WORKDIR /home/firefox/firefox-browser
@@ -73,9 +77,10 @@ WORKDIR /home/firefox/firefox-browser
 ENV DISPLAY=:99
 
 # Create a startup script to run Firefox with Xvfb
-RUN echo -e '#!/bin/bash\n\
-Xvfb :99 -screen 0 1280x1024x16 &\n\
-firefox' > /home/firefox/start-firefox.sh
+RUN printf '%s\n' \
+    '#!/bin/bash' \
+    'exec firefox' \
+    > /home/firefox/start-firefox.sh
 
 # Make the script executable
 RUN chmod +x /home/firefox/start-firefox.sh
